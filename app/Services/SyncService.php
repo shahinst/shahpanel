@@ -173,11 +173,36 @@ class SyncService
             throw new \RuntimeException('Account #'.$account->id.' has no server assigned.');
         }
 
-        if ($this->usesAbsolutePanelTraffic($account)) {
-            return $this->syncAbsoluteTrafficAccount($account, $server);
+        $synced = $this->usesAbsolutePanelTraffic($account)
+            ? $this->syncAbsoluteTrafficAccount($account, $server)
+            : $this->syncCounterTrafficAccount($account, $server);
+
+        return $this->startPeriodOnFirstUse($synced);
+    }
+
+    /**
+     * An account sold to "start on first connection" has no expiry until it
+     * shows traffic; the first sync that sees any starts the period and pushes
+     * the new end date to the server.
+     */
+    protected function startPeriodOnFirstUse(Account $account): Account
+    {
+        if (! $account->waitsForFirstUse() || (int) $account->data_used_bytes <= 0) {
+            return $account;
         }
 
-        return $this->syncCounterTrafficAccount($account, $server);
+        $account->forceFill([
+            'expiry_at' => now()->addHours((int) $account->first_use_hours),
+            'first_use_hours' => null,
+        ])->save();
+
+        try {
+            app(AccountService::class)->pushAccountToServer($account, false);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return $account;
     }
 
     protected function usesAbsolutePanelTraffic(Account $account): bool

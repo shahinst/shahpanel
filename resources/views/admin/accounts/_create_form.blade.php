@@ -52,6 +52,18 @@
     </select>
 </x-form.group>
 
+<x-form.group :label="__('accounts.custom_days')" :hint="__('accounts.custom_days_hint')">
+    <input type="number" name="custom_days" id="admin-custom-days" min="1" max="3650" step="1" class="form-control" value="{{ old('custom_days') }}" dir="ltr">
+</x-form.group>
+
+<div class="form-group col-md-12">
+    <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" role="switch" name="start_on_first_use" value="1" id="admin-first-use" @checked(old('start_on_first_use'))>
+        <label class="form-check-label" for="admin-first-use">{{ __('accounts.start_on_first_use') }}</label>
+    </div>
+    <p class="help-block text-muted small mb-0">{{ __('accounts.start_on_first_use_hint') }}</p>
+</div>
+
 <div id="admin-data-gb-group" class="form-group col-md-12" hidden>
     <label class="form-label">{{ __('packages.choose_volume_gb') }}</label>
     <input type="number" name="data_gb" id="admin-data-gb" step="1" min="1" class="form-control" value="{{ old('data_gb') }}">

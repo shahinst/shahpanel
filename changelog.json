@@ -1,6 +1,36 @@
 {
     "versions": [
         {
+            "version": "3.39.7",
+            "date": "2026-12-14",
+            "notes": {
+                "fa": [
+                    "بکاپ‌های بزرگ‌تر از سقف ۵۰ مگابایتی تلگرام دیگر جا نمی‌مانند: فایل در چند بخش (‎.001، ‎.002 …) فرستاده می‌شود که با 7-Zip باز می‌شود یا با cat به هم می‌چسبد.",
+                    "حجم دیتابیس کم می‌شود: ردیف‌های مصرف که هر چند دقیقه ثبت می‌شوند، برای روزهای قدیمی‌تر از ۱۴ روز به یک ردیف در روز برای هر اکانت خلاصه می‌شوند. جمع مصرف و گزارش‌ها همان می‌ماند. این کار هر شب خودکار اجرا می‌شود؛ دستور panel:table-sizes هم بزرگ‌ترین جدول‌ها را نشان می‌دهد.",
+                    "گزینهٔ «شروع زمان از اولین اتصال» موقع ساخت اکانت: زمان تا اولین اتصال مشتری شروع نمی‌شود و بعد از آن کل دوره حساب می‌شود.",
+                    "مدیر کل موقع ساخت اکانت می‌تواند تعداد روز را دستی وارد کند (مثلاً ۱، ۳ یا ۱۰ روز)."
+                ],
+                "en": [
+                    "Backups bigger than Telegram's 50 MB limit are no longer skipped: they are sent in parts (.001, .002 …) that 7-Zip opens or cat joins.",
+                    "The database stays small: usage rows written every few minutes are folded into one row per account per day after 14 days. Totals and reports stay the same. It runs nightly; panel:table-sizes lists the largest tables.",
+                    "New \"Start the period on first connection\" option when creating an account: the time does not run until the customer first connects.",
+                    "The main admin can type a custom number of days when creating an account (e.g. 1, 3 or 10 days)."
+                ],
+                "ru": [
+                    "Резервные копии больше лимита Telegram в 50 МБ больше не пропускаются: они отправляются частями (.001, .002 …), которые открывает 7-Zip или объединяет cat.",
+                    "База данных остаётся компактной: записи трафика старше 14 дней сводятся к одной строке на аккаунт в день. Итоги и отчёты не меняются. Выполняется каждую ночь; panel:table-sizes показывает крупнейшие таблицы.",
+                    "Новая опция «Начать срок с первого подключения» при создании аккаунта.",
+                    "Главный администратор может указать своё число дней при создании аккаунта (например, 1, 3 или 10)."
+                ],
+                "zh": [
+                    "超过 Telegram 50 MB 限制的备份不再被跳过：将分卷发送（.001、.002 …），可用 7-Zip 打开或用 cat 合并。",
+                    "数据库保持精简：14 天前的流量记录按账户每天合并为一行，总量和报表不变。每晚自动运行；panel:table-sizes 列出最大的表。",
+                    "创建账户时新增“首次连接时开始计时”选项。",
+                    "主管理员创建账户时可输入自定义天数（如 1、3 或 10 天）。"
+                ]
+            }
+        },
+        {
             "version": "3.39.6",
             "date": "2026-11-28",
             "notes": {

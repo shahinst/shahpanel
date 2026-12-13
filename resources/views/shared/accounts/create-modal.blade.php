@@ -95,6 +95,13 @@
                         <p class="form-text text-muted mb-0 mt-1" id="staff-fixed-duration-hint"></p>
                     </div>
 
+                    {{-- The period can wait for the customer's first connection. --}}
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" role="switch" name="start_on_first_use" value="1" id="staff-first-use" @checked(old('start_on_first_use'))>
+                        <label class="form-check-label" for="staff-first-use">{{ __('accounts.start_on_first_use') }}</label>
+                        <p class="form-text text-muted mb-0">{{ __('accounts.start_on_first_use_hint') }}</p>
+                    </div>
+
                     <div id="staff-data-gb-wrap" class="mb-3" hidden>
                         <label class="form-label" for="staff-data-gb">{{ __('packages.choose_volume_gb') }}</label>
                         <input type="number" name="data_gb" id="staff-data-gb" class="form-control" step="1" min="1" value="{{ old('data_gb') }}">

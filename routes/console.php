@@ -63,6 +63,11 @@ Schedule::command('panel:prune-logs')
     ->withoutOverlapping()
     ->runInBackground();
 
+Schedule::command('panel:compact-usage-logs')
+    ->dailyAt('04:40')
+    ->withoutOverlapping(120)
+    ->runInBackground();
+
 Schedule::command('tickets:auto-close')
     ->daily()
     ->withoutOverlapping()

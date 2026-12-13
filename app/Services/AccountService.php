@@ -455,6 +455,7 @@ class AccountService
                 // With $extendTime the top-up also adds the period on top of the
                 // days still left; only the extra gigabytes are billed.
                 if ($renewalMode !== 'add_volume' || $extendTime) {
+                    $account->first_use_hours = null;
                     $account->expiry_at = $duration->expiryFrom($renewalBase);
                     $account->package_duration_id = $duration->id;
                     $account->status = AccountStatus::Active;
@@ -2695,6 +2696,24 @@ class AccountService
                     : \Illuminate\Support\Carbon::parse($clientData['custom_expiry_at'])))
             : $duration->expiryFromNow();
 
+        // The admin may type the period in days instead of the package's tier.
+        $customDays = (int) ($clientData['custom_days'] ?? 0);
+        if ($customDays > 0 && ! array_key_exists('custom_expiry_at', $clientData)) {
+            $expiryAt = now()->addDays($customDays);
+        }
+
+        // Like 3x-ui's "start after first use": no expiry until the customer
+        // first connects, then the whole period runs from that moment.
+        $firstUseHours = null;
+        if (! empty($clientData['start_on_first_use']) && ! array_key_exists('custom_expiry_at', $clientData)) {
+            $firstUseHours = $customDays > 0 ? $customDays * 24 : $duration->tier->durationHours();
+            if ($firstUseHours !== null && $firstUseHours > 0) {
+                $expiryAt = null;
+            } else {
+                $firstUseHours = null;
+            }
+        }
+
         if ($server->isMikrotik() && $package->mikrotikProfileKeys() !== []) {
             $clientData['mikrotik_profile_keys'] = $package->mikrotikProfileKeys();
             if ($package->service_type === ServiceType::Wireguard && count($package->mikrotikProfileKeys()) === 1) {
@@ -2736,6 +2755,7 @@ class AccountService
             'purchased_data_gb' => $purchasedGb,
             'data_used_bytes' => 0,
             'expiry_at' => $expiryAt,
+            'first_use_hours' => $firstUseHours,
             'status' => AccountStatus::Active,
         ]);
 

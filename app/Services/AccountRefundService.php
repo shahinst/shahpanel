@@ -134,7 +134,10 @@ class AccountRefundService
             // period length. Measuring elapsed time from created_at is wrong for a
             // renewed account: time since the original purchase can exceed the renewed
             // duration, so the account looks "fully used" even with days remaining.
-            if ($account->expiry_at !== null) {
+            if ($account->waitsForFirstUse()) {
+                // The period has not started yet: no time is used.
+                $hoursRemaining = (float) $totalHours;
+            } elseif ($account->expiry_at !== null) {
                 $hoursRemaining = (float) min($totalHours, max(0.0, now()->diffInMinutes($account->expiry_at, false) / 60));
             } else {
                 $startedAt = $account->created_at ?? now();

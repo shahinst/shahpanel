@@ -96,6 +96,8 @@ class AccountController extends Controller
             'client_user_id' => ['required_if:client_mode,existing', 'nullable', 'integer', 'exists:users,id'],
             'account_display_name' => ['required_if:client_mode,display_name', 'nullable', 'string', 'max:255'],
             'admin_custom_charge' => ['nullable', 'numeric', 'min:0'],
+            'custom_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
+            'start_on_first_use' => ['nullable', 'boolean'],
             'admin_free_account' => ['sometimes', 'boolean'],
             'kyc_verification_id' => ['nullable', 'integer', 'exists:account_kyc_verifications,id'],
         ];

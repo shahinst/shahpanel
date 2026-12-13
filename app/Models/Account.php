@@ -25,6 +25,7 @@ class Account extends Model
 
     protected $fillable = [
         'inbound_allocation_id',
+        'first_use_hours',
         'auto_renew',
         'remote_disable_pending_at',
         'owner_seller_id',
@@ -92,6 +93,7 @@ class Account extends Model
             'data_used_bytes' => 'integer',
             'lifetime_used_bytes' => 'integer',
             'expiry_at' => 'datetime',
+            'first_use_hours' => 'integer',
             'auto_renew' => 'boolean',
             'remote_disable_pending_at' => 'datetime',
             'portal_token_expires_at' => 'datetime',
@@ -245,6 +247,12 @@ class Account extends Model
         }
 
         Setting::setValue(static::loginSmsSentSettingKey($this->id), now()->toDateTimeString());
+    }
+
+    /** The period has not started: it starts on the first connection. */
+    public function waitsForFirstUse(): bool
+    {
+        return $this->first_use_hours !== null && $this->first_use_hours > 0;
     }
 
     public function isUnlimited(): bool

@@ -130,4 +130,6 @@ return [
     'sanaei_getdb_unavailable' => 'The Sanaei (3x-ui) panel exposes no database download route, so this build is too old to back up. Paths tried: :routes',
     'sanaei_database_write_failed' => 'Writing the panel database file to disk did not finish — the disk is probably full, or the folder is not writable: :path',
     'backup_file_empty' => 'No file could be downloaded from this server, so no backup was produced.',
+    'tg_line_split' => 'The file is larger than the :limit Telegram limit and is sent in :count parts. Open the .001 part with 7-Zip, or join them with cat name.zip.0* > name.zip.',
+    'tg_part' => 'Part :part of :count',
 ];

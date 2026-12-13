@@ -130,4 +130,6 @@ return [
     'sanaei_getdb_unavailable' => '该 Sanaei（3x-ui）面板没有提供数据库下载路径，此版本过旧，无法备份。已尝试的路径：:routes',
     'sanaei_database_write_failed' => '面板数据库文件未能完整写入磁盘 —— 可能是磁盘已满，或目录不可写：:path',
     'backup_file_empty' => '未能从该服务器下载到任何文件，因此没有生成备份。',
+    'tg_line_split' => '文件超过 Telegram 的 :limit 限制，将分 :count 部分发送。用 7-Zip 打开 .001 部分，或用 cat name.zip.0* > name.zip 合并。',
+    'tg_part' => '第 :part / :count 部分',
 ];
