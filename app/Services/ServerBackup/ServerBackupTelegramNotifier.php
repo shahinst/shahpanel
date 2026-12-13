@@ -73,11 +73,11 @@ class ServerBackupTelegramNotifier
             // تلگرام، و فایلی که سر وقت ارسال روی دیسک نیست — پیش از این حلقه در
             // همان گزارش با دلیل و مسیر دقیق نوشته شده‌اند (serverLines)، وگرنه
             // این continue بی‌صدا می‌شد و ادمین فقط می‌دید پیام آمده و فایل نه.
-            if (! $result['ok'] || $result['too_large'] || $path === '' || ! is_file($path)) {
+            if (! $result['ok'] || $path === '' || ! is_file($path)) {
                 continue;
             }
 
-            $delivered = $this->sendDocument(
+            $delivered = $this->sendFile(
                 $path,
                 (string) ($result['zip_filename'] ?? basename($path)),
                 $this->buildCaption($result),
@@ -126,11 +126,11 @@ class ServerBackupTelegramNotifier
         $path = (string) ($result['zip_path'] ?? '');
 
         // دلیلِ هر یک از این حالت‌ها در همان گزارش بالا آمده است.
-        if (! $result['ok'] || $result['too_large'] || $path === '' || ! is_file($path)) {
+        if (! $result['ok'] || $path === '' || ! is_file($path)) {
             return $sent;
         }
 
-        $delivered = $this->sendDocument(
+        $delivered = $this->sendFile(
             $path,
             (string) ($result['zip_filename'] ?? basename($path)),
             $this->buildDatabaseCaption($result),
@@ -198,6 +198,68 @@ class ServerBackupTelegramNotifier
         ], 2);
 
         return $this->ok($response);
+    }
+
+    /**
+     * Telegram refuses bot uploads above its limit, so a bigger archive goes out
+     * in numbered pieces (name.zip.001, name.zip.002, ...). 7-Zip opens the
+     * first piece directly; on Linux `cat name.zip.0* > name.zip` joins them.
+     */
+    public function sendFile(string $path, string $filename, string $caption): bool
+    {
+        $size = (int) @filesize($path);
+
+        if ($size <= $this->maxDocumentBytes()) {
+            return $this->sendDocument($path, $filename, $caption);
+        }
+
+        $in = @fopen($path, 'rb');
+
+        if ($in === false) {
+            return false;
+        }
+
+        $count = $this->partCount($size);
+
+        try {
+            for ($part = 1; $part <= $count; $part++) {
+                $piece = $path.'.part';
+                $out = @fopen($piece, 'wb');
+
+                if ($out === false) {
+                    return false;
+                }
+
+                stream_copy_to_stream($in, $out, $this->partBytes());
+                fclose($out);
+
+                $sent = $this->sendDocument(
+                    $piece,
+                    sprintf('%s.%03d', $filename, $part),
+                    $caption."\n".'🧩 '.e(__('server_backups.tg_part', ['part' => $part, 'count' => $count])),
+                );
+                @unlink($piece);
+
+                if (! $sent) {
+                    return false;
+                }
+            }
+        } finally {
+            fclose($in);
+        }
+
+        return true;
+    }
+
+    /** Pieces stay a little under the limit, for the multipart overhead. */
+    protected function partBytes(): int
+    {
+        return max(1024 * 1024, $this->maxDocumentBytes() - 1024 * 1024);
+    }
+
+    public function partCount(int $bytes): int
+    {
+        return max(1, (int) ceil($bytes / $this->partBytes()));
     }
 
     public function sendDocument(string $path, string $filename, string $caption): bool
@@ -336,12 +398,10 @@ class ServerBackupTelegramNotifier
         ]));
 
         if ((bool) ($result['too_large'] ?? false)) {
-            $lines[] = '🚫 '.e(__('server_backups.tg_line_too_large', [
+            $lines[] = '🧩 '.e(__('server_backups.tg_line_split', [
                 'limit' => format_data_size($this->maxDocumentBytes()),
-                'path' => (string) ($result['zip_path'] ?? ''),
+                'count' => $this->partCount((int) ($result['bytes'] ?? 0)),
             ]));
-
-            return $lines;
         }
 
         $path = (string) ($result['zip_path'] ?? '');
@@ -422,12 +482,10 @@ class ServerBackupTelegramNotifier
         $path = (string) ($result['zip_path'] ?? '');
 
         if ((bool) ($result['too_large'] ?? false)) {
-            $lines[] = '🚫 '.e(__('server_backups.tg_line_too_large', [
+            $lines[] = '🧩 '.e(__('server_backups.tg_line_split', [
                 'limit' => format_data_size($this->maxDocumentBytes()),
-                'path' => $path,
+                'count' => $this->partCount((int) ($result['bytes'] ?? 0)),
             ]));
-
-            return implode("\n", $lines);
         }
 
         // بی‌صدا رد کردنِ فایلِ نبوده همان چیزی بود که ادمین از آن شکایت داشت.

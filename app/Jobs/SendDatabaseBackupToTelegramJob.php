@@ -106,7 +106,7 @@ class SendDatabaseBackupToTelegramJob implements ShouldQueue
 
         // زیپ فقط بستهٔ حمل است و خودِ دامپ سر جایش می‌ماند؛ ولی اگر از سقف
         // تلگرام بزرگ‌تر بود باید بماند، چون مسیرش در پیام به ادمین رفته است.
-        if ($row['ok'] && ! $row['too_large'] && $row['zip_path'] !== null) {
+        if ($row['ok'] && $row['zip_path'] !== null) {
             $archiver->discard($row['zip_path']);
         }
     }

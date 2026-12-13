@@ -78,7 +78,7 @@ class SendServerBackupToTelegramJob implements ShouldQueue
 
             // زیپ فقط بستهٔ حمل است؛ اگر فرستاده شد حذفش می‌کنیم، ولی اگر
             // بزرگ‌تر از سقف تلگرام بود باید بماند چون مسیرش در پیام آمده.
-            if ($result['ok'] && ! $result['too_large'] && $result['zip_path'] !== null) {
+            if ($result['ok'] && $result['zip_path'] !== null) {
                 $temporaryZips[] = $result['zip_path'];
             }
         }

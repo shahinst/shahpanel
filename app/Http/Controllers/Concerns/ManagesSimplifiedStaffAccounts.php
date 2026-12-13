@@ -58,6 +58,7 @@ trait ManagesSimplifiedStaffAccounts
             'package_duration_id' => ['required', 'exists:package_durations,id'],
             'data_gb' => ['nullable', 'numeric', 'min:0.01'],
             'kyc_verification_id' => ['nullable', 'integer', 'exists:account_kyc_verifications,id'],
+            'start_on_first_use' => ['nullable', 'boolean'],
         ];
 
         if (in_array($this->accountRoutePrefix(), ['agent', 'admin'], true)) {
@@ -133,6 +134,10 @@ trait ManagesSimplifiedStaffAccounts
                 $clientData['client_full_name'] = $sharedClient ? $baseName : $displayName;
                 $clientData['client_password'] = $password;
                 $clientData['store_portal_password'] = $password;
+            }
+
+            if ($request->boolean('start_on_first_use')) {
+                $clientData['start_on_first_use'] = true;
             }
 
             try {

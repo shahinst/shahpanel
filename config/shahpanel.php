@@ -69,6 +69,8 @@ return [
         'sync_logs_days' => (int) env('RETENTION_SYNC_LOGS_DAYS', 30),
         'read_notifications_days' => (int) env('RETENTION_READ_NOTIFICATIONS_DAYS', 90),
         'failed_jobs_days' => (int) env('RETENTION_FAILED_JOBS_DAYS', 30),
+        // Older usage rows are folded into one row per account per day.
+        'usage_logs_detail_days' => (int) env('RETENTION_USAGE_LOG_DETAIL_DAYS', 14),
     ],
 
     'bulk_account_max' => (int) env('BULK_ACCOUNT_MAX', 50),

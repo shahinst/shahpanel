@@ -55,7 +55,7 @@
 <div class="acct-kpis">
     <div class="panel-modern-card acct-kpi acct-kpi--{{ $pageExpiryTone }}">
         <div class="acct-kpi__top"><span class="acct-kpi__label">{{ __('accounts.expires_at') }}</span><span class="acct-kpi__icon"><i class="bx bx-time-five"></i></span></div>
-        <strong class="acct-kpi__value">{{ $account->expiry_at ? jalali_date($account->expiry_at, 'Y/m/d') : __('accounts.no_expiry') }}</strong>
+        <strong class="acct-kpi__value">{{ $account->expiry_at ? jalali_date($account->expiry_at, 'Y/m/d') : ($account->waitsForFirstUse() ? __('accounts.starts_on_first_use') : __('accounts.no_expiry')) }}</strong>
         @if ($pageDaysLeft !== null)
             <span class="acct-kpi__hint">{{ __('accounts.card_days_left', ['days' => persian_digits($pageDaysLeft)]) }} · {{ jalali_date($account->expiry_at, 'H:i') }}</span>
         @endif
